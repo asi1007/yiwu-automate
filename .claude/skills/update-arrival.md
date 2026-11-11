@@ -8,20 +8,34 @@ user_invocable: true
 
 buyer-central.comの入庫済み注文をスクレイピングし、仕入管理シートの到着日を自動更新する。
 
-## 実行手順
-
-ローカルで実行する:
+## 実行手順（2026-10-23更新）
 
 ```bash
 cd /Users/wadaatsushi/Documents/automation/procurements/automate-yiwu
-python yiwu_scraper.py
+python3 refresh_arrivals.py
 ```
+
+`shared/yiwu-arrivals` がログイン済みChrome拡張機能で全ページ取得し、件数と重複を検証してから
+既存の `GSheet` で到着日を更新する。Chrome取得は `claude --chrome`、Codexから直接操作するときは
+Playwright MCP `--extension` でもよい。通常は上のCLIを呼ぶ。
+
+Cloudflare Turnstile 導入後は独立した Playwright ブラウザでの新規ログインは使わない。
+ログアウトしていたら人にログインを依頼し、タイムアウトを緩和して回避しない。
+取得が不完全なら失敗として止め、古い情報で納品指示を出さない。自分で開いた作業タブだけを閉じる。
+
+到着日の実行日補完と「受領中」の扱いは既存の更新規則を維持するが、納品指示前の判定では
+**対象行の全注文番号が今回の「受取済み」で確認できること**を追加で検証する。
+梱包依頼時の未到着照会・返信反映の順序と、Chatworkで到着確認できた荷物の扱いは
+[request-shipment](/Users/wadaatsushi/Documents/automation/procurements/management-helper/.agents/skills/request-shipment/SKILL.md) に従う。
 
 ## 自動実行
 
-launchdで毎朝6時に自動実行（スリープ復帰後にも実行される）:
+launchdで毎朝6時に `refresh_arrivals.py` を実行する。
 - plist: `~/Library/LaunchAgents/com.wadaatsushi.yiwu-scraper.plist`
 - ログ: `/tmp/yiwu_scraper.log`
+- Chromeが起動し拡張機能が接続可能で、YPにログイン済みであることが必要。
+- 失敗は非ゼロ終了し、既存ラッパーの通知・定期実行ログへ反映する。
+- `/request-shipment` の一覧取得前と `batch-labels` の送付前にも毎回同じCLIで確認する。
 
 ## 処理内容
 

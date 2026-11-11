@@ -60,9 +60,9 @@ class TestExtractOverdueOrders:
 
 
 SAMPLE_HEADER = [
-    "備考", "行番号", "画像", "ASIN", "商品名", "ステータス",
+    "備考", "行番号", "画像", "ASIN", "商品名", "状態",
     "購入日", "買付完了日", "到着日", "梱包依頼日", "発送日",
-    "受領日", "", "", "", "状態", " 注文番号"
+    "受領日", "", "", "", "その他", " 注文番号"
 ]
 
 SAMPLE_DATA = [
@@ -92,7 +92,7 @@ class TestFindHeaderColumns:
     def test_finds_status_order_arrival_columns(self):
         from google_sheet import GSheet
         col_map = GSheet._find_header_columns(SAMPLE_HEADER)
-        assert col_map["ステータス"] == 5
+        assert col_map["状態"] == 5
         assert col_map["注文番号"] == 16
         assert col_map["到着日"] == 8
 
@@ -100,7 +100,7 @@ class TestFindHeaderColumns:
 class TestExtractUnshippedRows:
     def test_extracts_unshipped_rows_without_arrival_date(self):
         from google_sheet import GSheet
-        col_map = {"ステータス": 5, "注文番号": 16, "到着日": 8}
+        col_map = {"状態": 5, "注文番号": 16, "到着日": 8}
         rows = GSheet._extract_unshipped_rows(SAMPLE_DATA, col_map)
         assert len(rows) == 3
         assert rows[0]["row_index"] == 4
@@ -108,14 +108,14 @@ class TestExtractUnshippedRows:
 
     def test_skips_rows_with_arrival_date(self):
         from google_sheet import GSheet
-        col_map = {"ステータス": 5, "注文番号": 16, "到着日": 8}
+        col_map = {"状態": 5, "注文番号": 16, "到着日": 8}
         rows = GSheet._extract_unshipped_rows(SAMPLE_DATA, col_map)
         order_nums = [r["order_numbers"][0] for r in rows]
         assert "P260317003YP806" not in order_nums
 
     def test_handles_multiple_order_numbers(self):
         from google_sheet import GSheet
-        col_map = {"ステータス": 5, "注文番号": 16, "到着日": 8}
+        col_map = {"状態": 5, "注文番号": 16, "到着日": 8}
         rows = GSheet._extract_unshipped_rows(SAMPLE_DATA, col_map)
         multi_row = [r for r in rows if len(r["order_numbers"]) > 1][0]
         assert multi_row["order_numbers"] == ["P260314001YP806", "P260314002YP806"]
