@@ -67,3 +67,6 @@ class TestOrderStatus:
 
     def test_見つかった注文はfoundがTrue(self) -> None:
         assert parse_order_row(ROW_WITH_WAREHOUSE).found is True
+
+    def test_renamed_arrived_status(self) -> None:
+        assert parse_order_row("注文番号：Y0806-1 コピー 入荷済み1688").status == "入荷済み"

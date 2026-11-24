@@ -170,7 +170,7 @@ class BuyerCentralScraper:
         return all_orders
 
     RECEIVED_TAB_PATTERNS = [
-        r"^(受取済み|入庫済み)\(\d+\)$",
+        r"^(入荷済み|受取済み|入庫済み)\(\d+\)$",
         r"^受領中\(\d+\)$",
     ]
 
