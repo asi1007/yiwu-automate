@@ -6,6 +6,8 @@ import sys
 from datetime import datetime
 from playwright.async_api import async_playwright
 import os
+from todoist_api import load_todoist_token
+
 from dotenv import load_dotenv
 import google_sheet
 import write_daily_note
@@ -235,7 +237,7 @@ def _report_overdue_orders(sheet: google_sheet.GSheet) -> None:
 
 def _push_overdue_to_todoist(overdue: list[dict]) -> None:
     """遅延分を Todoist にも載せる。daily note は流れるがタスクは残る"""
-    api_token = os.getenv("TODOIST_API_TOKEN", "").strip()
+    api_token = load_todoist_token()
     project_id = os.getenv("TODOIST_PROJECT_ID", "").strip()
     if not (api_token and project_id):
         logger.info("TODOIST_API_TOKEN / TODOIST_PROJECT_ID が未設定のため Todoist 連携をスキップします")

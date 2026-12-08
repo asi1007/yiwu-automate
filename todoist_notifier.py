@@ -5,6 +5,8 @@ from typing import Any, Protocol
 
 import requests
 
+from todoist_api.transport import submit_task
+
 logger = logging.getLogger(__name__)
 
 TODOIST_API = "https://api.todoist.com/api/v1"
@@ -40,8 +42,8 @@ class HttpTodoistClient:
         return payload.get("results", payload) if isinstance(payload, dict) else payload
 
     def create_task(self, payload: dict[str, Any]) -> str:
-        response = requests.post(
-            f"{TODOIST_API}/tasks", headers=self._headers, json=payload, timeout=TIMEOUT_SECONDS
+        response = submit_task(
+            requests.post, headers=self._headers, payload=payload, timeout=TIMEOUT_SECONDS
         )
         if response.status_code >= 400:
             raise RuntimeError(f"Todoist API error {response.status_code}: {response.text}")
